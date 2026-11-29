@@ -42,3 +42,28 @@ print(net.issuers("agent-b"))               # who vouched, and with what weight
 ## Behaviour worth knowing
 
 Decay is the point: an endorsement from last month does not count the same as one from today, so a stale reputation cannot carry an agent forever. The clock is injectable (`now=`), which is how the tests check decay without waiting.
+
+## Using it
+
+```python
+from trust_network import TrustNetwork
+
+net = TrustNetwork(decay_halflife=30.0)      # seconds; inject now= for deterministic tests
+net.endorse(issuer="auditor", subject="worker-a", rating=90)
+net.endorse(issuer="peer",    subject="worker-a", rating=70)
+
+print(net.score("worker-a"))     # baseline blended with decay-weighted endorsements
+print(net.issuers("worker-a"))   # [(issuer, current_weight), ...] heaviest first
+```
+
+## API
+
+| Call | Behaviour |
+| --- | --- |
+| `TrustNetwork(decay_halflife, now)` | An endorsement's weight halves every `decay_halflife` seconds; `now` is injectable |
+| `endorse(issuer, subject, rating)` | Rating is clamped to 0–100; re-endorsing replaces that issuer's earlier attestation and restamps it |
+| `set_baseline(agent, value)` | The prior an agent relaxes back toward as its endorsements age (default 50.0) |
+| `score(subject)` | `(baseline + Σ rating × weight) / (1 + Σ weight)` — the baseline keeps a fixed weight of 1.0, so a stalled network cannot drift a score on its own |
+| `issuers(subject)` | Which agents endorsed the subject, and how much their word still counts |
+
+An agent with no endorsements scores exactly its baseline, and `score()` returns a rounded float so repeated reads are stable.
