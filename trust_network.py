@@ -1,6 +1,6 @@
 """Cross-agent trust network with attestations, decay, and transitive scoring.
 
-Real, working implementation for the [REPO] ecosystem. Agents vouch for each
+Real, working implementation for the Retsumdk ecosystem. Agents vouch for each
 other's reliability with signed attestations; trust scores decay over time so
 stale endorsements lose weight, and a caller can query the weighted trust of
 any agent.
